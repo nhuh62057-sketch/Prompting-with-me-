@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromptForge — Nơi rèn prompt AI cùng nhau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400&family=DM+Sans:opsz,wght@9..40,300..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --cream: #FAF6EE; --cream-2: #F2EBDD; --paper: #FFFDF7;
+    --ink: #1A1410; --ink-2: #2A211B; --coal: #3A2F26;
+    --ash: #6B5D50; --smoke: #9C8B7A;
+    --ember: #D94E1F; --ember-dark: #B33C12; --ember-light: #F47A4F;
+    --spark: #E8B450; --forge-glow: #FF8C42;
+    --border: rgba(26,20,16,.12); --border-strong: rgba(26,20,16,.25);
+    --shadow-soft: 0 4px 24px rgba(26,20,16,.06);
+    --shadow-med: 0 12px 40px rgba(26,20,16,.10);
+    --shadow-strong: 0 24px 60px rgba(26,20,16,.18);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:1; opacity:.3; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  ::selection { background: var(--ember); color: var(--cream); }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select { font-family: inherit; }
+
+  /* ===== NAVBAR ===== */
+  .nav { position: sticky; top:0; z-index:100; background: rgba(250,246,238,.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+  .nav-inner { max-width: 1320px; margin: 0 auto; padding: 16px 40px; display: flex; align-items: center; gap: 28px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; letter-spacing: -.02em; cursor: pointer; }
+  .logo-mark { width: 36px; height: 36px; background: var(--ink); border-radius: 9px; display: grid; place-items: center; color: var(--ember); font-size: 15px; position: relative; overflow: hidden; }
+  .logo-mark::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 70%, var(--forge-glow), transparent 60%); opacity: .6; }
+  .logo-mark span { position: relative; z-index: 1; }
+  .nav-links { display: flex; gap: 4px; flex: 1; margin-left: 8px; }
+  .nav-links a { font-size: 14.5px; font-weight: 500; padding: 9px 14px; border-radius: 8px; transition: all .2s; cursor: pointer; color: var(--ink-2); }
+  .nav-links a:hover { background: var(--cream-2); }
+  .nav-links a.active { background: var(--ink); color: var(--cream); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+
+  /* ===== BUTTONS ===== */
+  .btn { font-size: 14px; font-weight: 500; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-primary { background: var(--ink); color: var(--cream); }
+  .btn-primary:hover { background: var(--coal); transform: translateY(-1px); }
+  .btn-ember { background: var(--ember); color: var(--cream); box-shadow: 0 4px 14px rgba(217,78,31,.3); }
+  .btn-ember:hover { background: var(--ember-dark); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--ink); }
+  .btn-ghost:hover { background: var(--cream-2); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border-strong); color: var(--ink); }
+  .btn-outline:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+  .btn-sm { padding: 7px 13px; font-size: 13px; }
+
+  /* ===== AVATAR ===== */
+  .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; flex-shrink: 0; font-family: 'Fraunces', serif; }
+
+  /* ===== XP PILL ===== */
+  .xp-pill { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--border); border-radius: 100px; padding: 5px 12px 5px 6px; cursor: pointer; transition: all .2s; }
+  .xp-pill:hover { border-color: var(--ink); }
+  .level-badge { width: 26px; height: 26px; border-radius: 50%; background: var(--ember); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .xp-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--coal); }
+
+  /* ===== CONTAINER ===== */
+  .container { max-width: 1320px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 2; }
+
+  /* ===== HERO ===== */
+  .hero { padding: 70px 0 50px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 60px; align-items: center; }
+  @media(max-width:900px) { .hero { grid-template-columns: 1fr; } .hero-visual { display: none; } }
+  .hero-tag { display: inline-flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--border); padding: 7px 14px; border-radius: 100px; font-size: 13px; font-weight: 500; color: var(--coal); margin-bottom: 26px; }
+  .hero-tag-dot { width: 7px; height: 7px; background: var(--ember); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .4 } }
+  .hero h1 { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(40px,5vw,64px); line-height: 1.03; letter-spacing: -.035em; margin-bottom: 22px; }
+  .hero h1 em { font-style: italic; color: var(--ember); position: relative; }
+  .hero h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 12px; background: var(--spark); opacity: .35; z-index: -1; border-radius: 2px; }
+  .hero p { font-size: 18px; color: var(--ash); max-width: 520px; margin-bottom: 30px; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-stats { display: flex; gap: 40px; margin-top: 44px; padding-top: 30px; border-top: 1px solid var(--border); }
+  .hero-stat-num { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 500; }
+  .hero-stat-label { font-size: 12px; color: var(--ash); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
+
+  /* hero visual — terminal-style preview */
+  .hero-visual { position: relative; }
+  .hv-card { background: var(--ink); border-radius: 18px; padding: 22px; color: var(--cream); box-shadow: var(--shadow-strong); position: relative; }
+  .hv-head { display: flex; gap: 6px; margin-bottom: 16px; }
+  .hv-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coal); }
+  .hv-dot:nth-child(1) { background: var(--ember); }
+  .hv-dot:nth-child(2) { background: var(--spark); }
+  .hv-dot:nth-child(3) { background: var(--ember-light); }
+  .hv-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--smoke); margin-bottom: 10px; }
+  .hv-title { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 14px; line-height: 1.2; }
+  .hv-prompt { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--cream); background: rgba(250,246,238,.05); padding: 12px; border-radius: 8px; border-left: 2px solid var(--ember); line-height: 1.55; margin-bottom: 14px; }
+  .hv-tag { display: inline-block; background: var(--ember); color: #fff; padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+  .hv-float { position: absolute; background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow-med); display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  .hv-float-1 { top: 30px; right: -20px; animation: float 4s ease-in-out infinite; }
+  .hv-float-2 { bottom: 30px; left: -30px; animation: float 4s ease-in-out infinite reverse; }
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+
+  /* ===== SECTIONS ===== */
+  .section { padding: 60px 0; position: relative; z-index: 2; }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; gap: 30px; flex-wrap: wrap; }
+  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: var(--ember); font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .eyebrow::before { content: ''; width: 22px; height: 1px; background: var(--ember); }
+  .section h2 { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px,4vw,42px); line-height: 1.05; letter-spacing: -.02em; }
+  .section h2 em { font-style: italic; color: var(--ember); }
+
+  /* ===== SEARCH BAR ===== */
+  .search-bar { display: flex; align-items: center; gap: 10px; background: var(--paper); border: 1px solid var(--border); border-radius: 12px; padding: 4px 4px 4px 14px; min-width: 280px; }
+  .search-bar:focus-within { border-color: var(--ember); box-shadow: 0 0 0 3px rgba(217,78,31,.1); }
+  .search-bar input { border: none; outline: none; background: transparent; padding: 9px 0; font-size: 14px; flex: 1; color: var(--ink); }
+  .search-bar .btn-sm { background: var(--ink); color: var(--cream); padding: 8px 14px; }
+
+  /* ===== PILLS ===== */
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .pill { padding: 8px 16px; border-radius: 100px; background: var(--paper); border: 1px solid var(--border); font-size: 13.5px; font-weight: 500; color: var(--coal); cursor: pointer; transition: all .2s; }
+  .pill:hover { border-color: var(--ink); }
+  .pill.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .sort-select { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; background: var(--paper); cursor: pointer; color: var(--coal); }
+
+  /* ===== GRID + CARDS ===== */
+  .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+  @media(max-width:1000px) { .grid { grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:680px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--paper); border: 1px solid var(--border); border-radius: 18px; padding: 24px; cursor: pointer; transition: all .3s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; gap: 13px; position: relative; overflow: hidden; min-height: 250px; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--ember); transform: scaleX(0); transform-origin: left; transition: transform .4s; }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-med); border-color: var(--border-strong); }
+  .card:hover::before { transform: scaleX(1); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--cream-2); display: grid; place-items: center; font-size: 20px; }
+  .card-rating { font-size: 13.5px; font-weight: 600; color: var(--coal); display: flex; align-items: center; gap: 4px; }
+  .card-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; line-height: 1.2; }
+  .card-desc { color: var(--ash); font-size: 13.5px; line-height: 1.5; flex: 1; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { background: var(--cream-2); color: var(--coal); font-size: 11.5px; font-weight: 500; padding: 4px 10px; border-radius: 100px; }
+  .card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--border); font-size: 13px; }
+  .card-author { display: flex; align-items: center; gap: 8px; color: var(--coal); }
+  .card-stats { color: var(--smoke); font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== TRACKS ===== */
+  .track-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; }
+  @media(max-width:1000px) { .track-grid { grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:560px) { .track-grid { grid-template-columns: 1fr; } }
+  .track-card { background: var(--ink); color: var(--cream); border-radius: 16px; padding: 24px; cursor: pointer; transition: all .3s; position: relative; overflow: hidden; }
+  .track-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-med); }
+  .track-card::after { content: ''; position: absolute; bottom: -40px; right: -40px; width: 120px; height: 120px; background: radial-gradient(circle, var(--ember) 0%, transparent 70%); opacity: .2; }
+  .track-emoji { font-size: 32px; margin-bottom: 12px; }
+  .track-name { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; margin-bottom: 5px; }
+  .track-dur { font-size: 12.5px; color: var(--smoke); margin-bottom: 18px; }
+  .progress-bar { height: 5px; background: rgba(250,246,238,.12); border-radius: 100px; overflow: hidden; margin-bottom: 7px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg,var(--ember),var(--spark)); border-radius: 100px; transition: width .6s; }
+  .progress-label { font-size: 11.5px; color: var(--smoke); font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== MODAL ===== */
+  .backdrop { position: fixed; inset: 0; background: rgba(26,20,16,.6); backdrop-filter: blur(8px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 28px; animation: fade .2s; }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+  .modal { background: var(--paper); border-radius: 22px; width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-strong); animation: pop .25s; position: relative; }
+  .modal-lg { max-width: 920px; }
+  .modal-sm { max-width: 460px; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+  .modal-head { padding: 24px 28px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .modal-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--ember); font-weight: 600; margin-bottom: 5px; }
+  .modal-head h3 { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500; line-height: 1.2; }
+  .modal-close { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--cream-2); cursor: pointer; display: grid; place-items: center; font-size: 16px; transition: all .2s; flex-shrink: 0; }
+  .modal-close:hover { background: var(--ink); color: var(--cream); transform: rotate(90deg); }
+  .modal-body { padding: 24px 28px; }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 28px; background: var(--cream); gap: 2px; overflow-x: auto; }
+  .tab { padding: 14px 16px; background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ash); border-bottom: 2px solid transparent; transition: all .2s; white-space: nowrap; }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--ink); border-bottom-color: var(--ember); }
+
+  /* ===== PROMPT BLOCK ===== */
+  .prompt-block { background: var(--ink); color: var(--cream); border-radius: 14px; padding: 20px 20px 20px 22px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.65; white-space: pre-wrap; position: relative; margin-bottom: 18px; }
+  .copy-btn { position: absolute; top: 12px; right: 12px; background: rgba(250,246,238,.1); border: 1px solid rgba(250,246,238,.2); color: var(--cream); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all .2s; }
+  .copy-btn:hover { background: var(--ember); border-color: var(--ember); }
+  .why-block { background: var(--cream-2); border-left: 3px solid var(--ember); padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 18px; }
+  .why-block h4 { font-family: 'Fraunces', serif; font-size: 16px; margin-bottom: 8px; }
+  .why-block p { font-size: 13.5px; color: var(--coal); line-height: 1.55; }
+
+  /* ===== FORMS ===== */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .field label { font-size: 13px; font-weight: 500; color: var(--coal); }
+  .field input, .field textarea, .field select { padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--paper); color: var(--ink); outline: none; transition: all .2s; font-family: 'DM Sans', sans-serif; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--ember); box-shadow: 0 0 0 3px rgba(217,78,31,.12); }
+  .field textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+  .field textarea.mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+  /* ===== TRY LIVE ===== */
+  .run-controls { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .output { background: var(--cream-2); border: 1px dashed var(--border-strong); border-radius: 12px; padding: 18px; min-height: 110px; font-size: 14px; line-height: 1.65; margin-top: 16px; }
+  .output-empty { color: var(--smoke); font-style: italic; text-align: center; padding: 26px 0; }
+  .output table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 8px 0; }
+  .output td, .output th { border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top; }
+  .output strong { color: var(--ink); }
+  .typing { display: inline-flex; gap: 4px; }
+  .typing span { width: 7px; height: 7px; background: var(--ember); border-radius: 50%; animation: ty 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes ty { 0%,60%,100% { opacity: .3; transform: translateY(0) } 30% { opacity: 1; transform: translateY(-4px) } }
+
+  /* ===== VOTE BUTTON ===== */
+  .vote-btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--border); border-radius: 100px; padding: 8px 14px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .2s; color: var(--coal); }
+  .vote-btn:hover { border-color: var(--ember); }
+  .vote-btn.voted { background: var(--ember); color: #fff; border-color: var(--ember); }
+
+  /* ===== LESSON LIST ===== */
+  .lesson { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; background: var(--paper); transition: all .2s; }
+  .lesson.done { background: var(--cream-2); }
+  .lesson-check { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; flex-shrink: 0; cursor: pointer; transition: all .2s; font-size: 14px; }
+  .lesson-check:hover { border-color: var(--ember); }
+  .lesson-check.done { background: var(--ember); border-color: var(--ember); color: #fff; }
+  .lesson-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--smoke); }
+  .lesson-title { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; margin: 3px 0 6px; }
+  .lesson-content { font-size: 13.5px; color: var(--ash); line-height: 1.55; }
+  .technique-tag { display: inline-block; background: var(--ink); color: var(--spark); font-size: 10.5px; font-family: 'JetBrains Mono', monospace; padding: 3px 9px; border-radius: 100px; margin-top: 10px; }
+
+  /* ===== BADGES ===== */
+  .badge-grid { display: flex; gap: 16px; flex-wrap: wrap; }
+  .badge-item { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100px; text-align: center; }
+  .badge-circle { width: 60px; height: 60px; border-radius: 50%; background: var(--cream-2); display: grid; place-items: center; font-size: 28px; border: 2px solid var(--border); transition: all .3s; }
+  .badge-circle.earned { background: linear-gradient(135deg,var(--ember),var(--spark)); border-color: var(--ember); box-shadow: 0 6px 20px rgba(217,78,31,.25); }
+  .badge-name { font-size: 12px; font-weight: 600; }
+  .badge-desc { font-size: 11px; color: var(--ash); line-height: 1.35; }
+  .badge-locked { opacity: .35; }
+
+  /* ===== TOAST ===== */
+  .toasts { position: fixed; bottom: 28px; right: 28px; z-index: 300; display: flex; flex-direction: column; gap: 10px; }
+  .toast { background: var(--ink); color: var(--cream); padding: 14px 20px; border-radius: 12px; box-shadow: var(--shadow-strong); font-size: 14px; display: flex; align-items: center; gap: 10px; min-width: 260px; max-width: 380px; border-left: 3px solid var(--ember); animation: slideup .3s; }
+  .toast.success { border-left-color: #4ADE80; }
+  @keyframes slideup { from { transform: translateY(20px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+
+  /* ===== FOOTER ===== */
+  .footer { background: var(--ink); color: var(--cream); padding: 50px 0 30px; margin-top: 60px; position: relative; z-index: 2; }
+  .footer-top { display: flex; justify-content: space-between; gap: 40px; padding-bottom: 30px; border-bottom: 1px solid rgba(250,246,238,.1); flex-wrap: wrap; }
+  .footer p { color: var(--smoke); font-size: 14px; max-width: 320px; margin-top: 12px; }
+  .footer-bottom { padding-top: 24px; font-size: 13px; color: var(--smoke); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .footer-col-head { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--spark); margin-bottom: 12px; font-weight: 600; }
+  .footer-col a { display: block; color: var(--smoke); padding: 5px 0; cursor: pointer; font-size: 14px; transition: color .2s; }
+  .footer-col a:hover { color: var(--cream); }
+
+  /* ===== EMPTY/SPINNER ===== */
+  .empty { text-align: center; padding: 60px 20px; color: var(--ash); }
+  .empty-emoji { font-size: 44px; margin-bottom: 12px; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(250,246,238,.2); border-top-color: var(--cream); border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+
+  /* ===== HMW BANNER ===== */
+  .hmw-banner { background: var(--ink); color: var(--cream); padding: 28px; border-radius: 18px; margin: 40px 0; position: relative; overflow: hidden; }
+  .hmw-banner::before { content: 'HMW'; position: absolute; top: -20px; right: -10px; font-family: 'Fraunces', serif; font-size: 160px; color: rgba(217,78,31,.1); font-weight: 600; }
+  .hmw-label { font-size: 11px; text-transform: uppercase; letter-spacing: .18em; color: var(--spark); margin-bottom: 10px; font-weight: 600; }
+  .hmw-q { font-family: 'Fraunces', serif; font-size: 20px; font-style: italic; line-height: 1.4; max-width: 720px; position: relative; z-index: 1; }
+  .hmw-q em { color: var(--ember-light); font-style: italic; }
+
+  /* ===== PROFILE ===== */
+  .profile-head { display: flex; gap: 24px; align-items: center; margin-bottom: 36px; flex-wrap: wrap; }
+  .profile-avatar { width: 80px; height: 80px; font-size: 36px; }
+  .profile-name { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 500; }
+  .profile-role { color: var(--ash); margin-bottom: 12px; }
+
+  @media(max-width:768px) {
+    .nav-links { display: none; }
+    .hero-stats { gap: 28px; flex-wrap: wrap; }
+    .container { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo" onclick="nav('home')">
+      <span class="logo-mark"><span>🔨</span></span>
+      <span>PromptForge</span>
+    </div>
+    <div class="nav-links" id="nav-links"></div>
+    <div class="nav-right" id="nav-right"></div>
+  </div>
+</nav>
+
+<!-- ============ MAIN ============ -->
+<main id="main"></main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div>
+        <div class="logo" style="color:var(--cream)">
+          <span class="logo-mark"><span>🔨</span></span>
+          <span>PromptForge</span>
+        </div>
+        <p>Nơi một thế hệ trẻ Việt học cách suy nghĩ cùng AI — bằng cộng đồng, không phải bằng mẹo viral lẻ tẻ.</p>
+      </div>
+      <div style="display:flex;gap:50px;flex-wrap:wrap">
+        <div class="footer-col">
+          <div class="footer-col-head">Sản phẩm</div>
+          <a onclick="nav('explore')">Khám phá</a>
+          <a onclick="nav('tracks')">Lộ trình</a>
+          <a onclick="nav('create')">Tạo prompt</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-head">Cộng đồng</div>
+          <a>Discord</a><a>Facebook</a><a>GitHub</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 PromptForge · Group 4. Made with 🔥 in Hà Nội.</div>
+      <div>Single-file demo · Persistent local storage</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ TOASTS ============ -->
+<div class="toasts" id="toasts"></div>
+
+<!-- ============ MODAL ROOT ============ -->
+<div id="modal-root"></div>
+
+<script>
+/* ============================================================
+   PROMPTFORGE — Single-file interactive web app
+   Data layer: localStorage (persistent across sessions)
+   ============================================================ */
+
+// =========== DB / STORAGE LAYER ===========
+const STORAGE_KEY = 'promptforge_db_v2';
+
+const DEFAULT_DB = {
+  currentUserId: null,
+  users: [
+    { id: 'u_minh',  name: 'Minh Nguyễn', email: 'minh@demo.pf',  role: 'Marketer',   avatarColor: 'D94E1F', xp: 2840, completedLessons: [], earnedBadges: ['first-prompt','first-fork','crafter','popular'] },
+    { id: 'u_linh',  name: 'Linh Trần',   email: 'linh@demo.pf',  role: 'Sinh viên',  avatarColor: 'E8B450', xp: 2310, completedLessons: [], earnedBadges: ['first-prompt','crafter'] },
+    { id: 'u_huy',   name: 'Huy Lê',      email: 'huy@demo.pf',   role: 'Developer',  avatarColor: 'F47A4F', xp: 1985, completedLessons: [], earnedBadges: ['first-prompt','first-fork','crafter'] },
+    { id: 'u_vy',    name: 'Vy Phạm',     email: 'vy@demo.pf',    role: 'Researcher', avatarColor: 'B33C12', xp: 1742, completedLessons: [], earnedBadges: ['first-prompt','crafter'] },
+  ],
+  prompts: [
+    { id: 'p_1', title: 'Phân tích SWOT đối thủ trong 5 phút', authorId: 'u_minh',
+      body: 'You are a senior business analyst with 15 years of experience in competitive intelligence.\n\nGiven the company [INSERT_COMPETITOR], perform a structured SWOT analysis:\n1. STRENGTHS — 3 bullets, focus on differentiators\n2. WEAKNESSES — 3 bullets, evidence-based\n3. OPPORTUNITIES — 3 bullets, market trends\n4. THREATS — 3 bullets, risks\n\nFor each point: cite the reasoning, avoid vague generalities.\nOutput as a clean markdown table.',
+      whyItWorks: 'Role-setting cụ thể đẩy AI vào tone chuyên gia. Cấu trúc số rõ ràng khóa output, tránh lan man. Constraint "cite reasoning" giúp dễ kiểm tra hallucination. Format table dễ tái sử dụng.',
+      category: 'marketing', tags: ['Marketing','SWOT','Analysis'], models: ['GPT-4o','Gemini Pro'],
+      uses: 3200, voterIds: ['u_linh','u_huy','u_vy'], parentId: null, createdAt: Date.now()-86400000*30 },
+    { id: 'p_2', title: 'Viết email B2B chuyên nghiệp trong 30 giây', authorId: 'u_linh',
+      body: 'Act as a professional business communication expert.\n\nWrite a [TYPE] email with:\n- Purpose: [PURPOSE]\n- Tone: [professional / friendly / urgent]\n- Recipient: [WHO]\n- Key points: [POINTS]\n\nKeep it under 150 words, with a clear subject line and one specific call-to-action.',
+      whyItWorks: 'Template hóa với biến số rõ ràng giúp AI luôn cho output đúng cấu trúc. Constraint độ dài + CTA cụ thể tránh email lan man.',
+      category: 'marketing', tags: ['Email','Business','Communication'], models: ['GPT-4o','Gemini Pro'],
+      uses: 2800, voterIds: ['u_minh','u_huy'], parentId: null, createdAt: Date.now()-86400000*25 },
+    { id: 'p_3', title: 'Học khái niệm khó bằng Feynman Technique', authorId: 'u_vy',
+      body: 'I want to deeply understand [CONCEPT].\n\nUse the Feynman Technique:\n1. Explain it as if teaching a curious 12-year-old\n2. Use one concrete real-world analogy\n3. Identify the 2 hardest sub-ideas and clarify each\n4. Give me 3 questions to test if I truly understand\n\nAvoid jargon. If you must use a technical term, define it immediately.',
+      whyItWorks: 'Yêu cầu "dạy trẻ 12 tuổi" buộc AI đơn giản hóa. Analogy giúp ghi nhớ. Phần test-questions tạo feedback loop để tự kiểm tra hiểu biết.',
+      category: 'study', tags: ['Study','Learning','Feynman'], models: ['GPT-4o','Llama 3.1'],
+      uses: 5100, voterIds: ['u_minh','u_linh','u_huy'], parentId: null, createdAt: Date.now()-86400000*20 },
+    { id: 'p_4', title: 'Code review chi tiết như senior engineer', authorId: 'u_huy',
+      body: 'You are a senior software engineer doing a thorough code review.\n\nReview the following code against 5 criteria:\n1. Readability & naming\n2. Performance & complexity\n3. Security vulnerabilities\n4. Scalability concerns\n5. Test coverage gaps\n\nFor each issue: severity (low/med/high), the line, and a concrete fix.\n\nCode:\n[PASTE_CODE]',
+      whyItWorks: '5 tiêu chí rõ ràng đảm bảo review toàn diện không bỏ sót. Yêu cầu severity + fix cụ thể biến feedback thành actionable.',
+      category: 'dev', tags: ['Dev','CodeReview','Quality'], models: ['GPT-4o','Llama 3.1'],
+      uses: 4300, voterIds: ['u_minh','u_vy'], parentId: null, createdAt: Date.now()-86400000*15 },
+    { id: 'p_5', title: 'Brainstorm 5 hướng UI cho landing page', authorId: 'u_linh',
+      body: 'Act as a Lead Product Designer.\n\nFor a [PRODUCT] targeting [AUDIENCE], propose 5 distinct landing-page directions.\n\nFor each: a name, the core visual mood, the hero layout, and why it fits the audience.\n\nMake the 5 genuinely different — not variations of one idea.',
+      whyItWorks: 'Role "Lead Designer" + yêu cầu "5 genuinely different" buộc AI tránh lặp ý tưởng. Cấu trúc cho mỗi hướng giúp dễ so sánh.',
+      category: 'design', tags: ['Design','UX','Landing'], models: ['GPT-4o','Gemini Pro'],
+      uses: 2100, voterIds: ['u_huy'], parentId: null, createdAt: Date.now()-86400000*10 },
+    { id: 'p_6', title: 'Lập business plan 1 trang cho startup', authorId: 'u_minh',
+      body: 'You are a startup advisor at a top accelerator.\n\nTurn this idea into a one-page business plan: [IDEA]\n\nInclude: problem, solution, target customer, revenue model, key risk, and a 90-day first step.\n\nBe concrete and skeptical — flag the weakest assumption.',
+      whyItWorks: 'Persona "accelerator advisor" nâng chất lượng phản biện. Yêu cầu "flag weakest assumption" khiến AI không chỉ khen mà còn phản biện hữu ích.',
+      category: 'business', tags: ['Startup','Business','Plan'], models: ['GPT-4o'],
+      uses: 6700, voterIds: ['u_linh','u_huy','u_vy'], parentId: null, createdAt: Date.now()-86400000*8 },
+    { id: 'p_7', title: 'Tóm tắt bài báo khoa học theo IMRaD', authorId: 'u_vy',
+      body: 'Summarize the following academic paper using the IMRaD structure:\n- Introduction: the core hypothesis (1 sentence)\n- Methods: how they tested it (2-3 bullets)\n- Results: key findings with any numbers\n- Discussion: limitations + why it matters\n\nThen list 3 follow-up questions a reviewer might ask.\n\nPaper:\n[PASTE]',
+      whyItWorks: 'IMRaD là cấu trúc chuẩn học thuật — AI bám theo sẽ không bỏ sót phần nào. Phần reviewer-questions giúp đào sâu tư duy phản biện.',
+      category: 'study', tags: ['Research','Academic','Summary'], models: ['GPT-4o','Llama 3.1'],
+      uses: 3900, voterIds: ['u_minh','u_huy'], parentId: null, createdAt: Date.now()-86400000*6 },
+    { id: 'p_8', title: 'Content kế hoạch 30 ngày cho Instagram', authorId: 'u_minh',
+      body: 'Act as a social media strategist.\n\nBuild a 30-day Instagram content calendar for [BRAND/NICHE].\n\nUse 4 content pillars. For each day: pillar, post type (reel/carousel/static), hook line, and CTA.\n\nNo repeated ideas. Vary formats across the week.',
+      whyItWorks: 'Content pillars giúp lịch đăng có chiến lược thay vì ngẫu nhiên. Constraint "no repeated ideas" buộc AI sáng tạo đa dạng.',
+      category: 'marketing', tags: ['Content','Social','Instagram'], models: ['GPT-4o','Gemini Pro'],
+      uses: 4500, voterIds: ['u_linh','u_vy'], parentId: null, createdAt: Date.now()-86400000*4 },
+    { id: 'p_9', title: 'Phân tích SWOT + trích dẫn nguồn (v2)', authorId: 'u_huy',
+      body: 'You are a senior business analyst with 15 years of experience in competitive intelligence.\n\nGiven the company [INSERT_COMPETITOR], perform a structured SWOT analysis:\n1. STRENGTHS — 3 bullets, focus on differentiators\n2. WEAKNESSES — 3 bullets, evidence-based\n3. OPPORTUNITIES — 3 bullets, market trends\n4. THREATS — 3 bullets, risks\n\nFor each point: cite the reasoning, avoid vague generalities.\nOutput as a clean markdown table.\n\nADDITIONAL: include 1 source citation per claim to reduce hallucination.',
+      whyItWorks: 'Bản cải tiến: thêm constraint trích dẫn nguồn cho mỗi nhận định → giảm hallucination ~40%, tăng độ tin cậy cho bài nộp.',
+      category: 'marketing', tags: ['Marketing','SWOT','Sourced'], models: ['GPT-4o'],
+      uses: 890, voterIds: ['u_minh'], parentId: 'p_1', createdAt: Date.now()-86400000*2 },
+  ],
+  comments: [
+    { id: 'c_1', promptId: 'p_1', userId: 'u_linh', body: 'Mình dùng prompt này để phân tích đối thủ cho assignment Marketing, được điểm A!', createdAt: Date.now()-86400000*5 },
+    { id: 'c_2', promptId: 'p_3', userId: 'u_huy',  body: 'Feynman technique áp dụng cho code review cũng hiệu quả lắm — bắt mình hiểu thật sự thay vì sao chép.', createdAt: Date.now()-86400000*3 },
+  ],
+  tracks: [
+    { id: 't_marketing', slug: 'marketing', emoji: '📣', name: 'Marketing', durationDays: 30,
+      description: 'Từ prompt cơ bản tới workflow marketing chuyên nghiệp.',
+      lessons: [
+        { id: 'l_m1', title: 'Tư duy prompt: AI không phải Google', technique: 'mindset', content: 'Bài học đầu tiên: ngừng coi AI như ô tìm kiếm. AI là cộng tác viên — bạn cần cho nó vai trò, ngữ cảnh và ràng buộc. Thực hành: lấy 1 prompt cũ của bạn và thêm 1 dòng role-setting.' },
+        { id: 'l_m2', title: 'Role-prompting: giao vai cho AI', technique: 'role-prompting', content: 'Bắt đầu prompt bằng "You are a [vai trò cụ thể] with [kinh nghiệm]". Vai càng cụ thể, output càng chuyên nghiệp. Thực hành: viết prompt phân tích đối thủ với role "senior brand strategist".' },
+        { id: 'l_m3', title: 'Ràng buộc & định dạng output', technique: 'constraints', content: 'Thêm ràng buộc: độ dài, số bullet, format (table/JSON). Điều này khóa output về đúng dạng bạn cần. Thực hành: yêu cầu output dưới dạng bảng markdown 4 cột.' },
+        { id: 'l_m4', title: 'Few-shot: cho AI ví dụ mẫu', technique: 'few-shot', content: 'Đưa 1-2 ví dụ input→output mẫu để AI bắt chước phong cách. Cực hữu ích cho content có tone riêng. Thực hành: cho 2 ví dụ caption Instagram rồi yêu cầu AI viết tiếp.' },
+        { id: 'l_m5', title: 'Workflow: nối nhiều prompt', technique: 'chaining', content: 'Chia task lớn thành chuỗi prompt nhỏ: research → outline → draft → polish. Mỗi bước dùng output của bước trước. Thực hành: xây chuỗi 3 bước cho một bài blog.' },
+      ] },
+    { id: 't_study', slug: 'study', emoji: '🎓', name: 'Sinh viên', durationDays: 21,
+      description: 'Dùng AI để học nhanh hơn, hiểu sâu hơn, không gian lận.',
+      lessons: [
+        { id: 'l_s1', title: 'AI như gia sư cá nhân', technique: 'tutoring', content: 'Dùng AI để giải thích, không phải để làm hộ. Yêu cầu AI giải thích từng bước và đặt câu hỏi ngược lại cho bạn. Thực hành: nhờ AI dạy 1 khái niệm bằng phương pháp Socratic.' },
+        { id: 'l_s2', title: 'Feynman: hiểu là dạy lại được', technique: 'feynman', content: 'Yêu cầu AI giải thích như dạy trẻ 12 tuổi, rồi tự bạn giải thích lại. Chỗ nào kẹt = chỗ chưa hiểu. Thực hành: áp dụng cho 1 chương khó nhất tuần này.' },
+        { id: 'l_s3', title: 'Tóm tắt tài liệu đúng cách', technique: 'summarize', content: 'Đừng chỉ "tóm tắt cái này". Hãy chỉ định cấu trúc (IMRaD, 5 ý chính, mindmap). Thực hành: tóm tắt 1 bài báo theo cấu trúc IMRaD.' },
+        { id: 'l_s4', title: 'Kiểm tra hallucination', technique: 'verify', content: 'AI bịa số liệu. Luôn yêu cầu AI "cite reasoning" và tự kiểm tra fact quan trọng. Thực hành: yêu cầu AI tự đánh giá độ tin cậy của câu trả lời.' },
+      ] },
+    { id: 't_dev', slug: 'dev', emoji: '💻', name: 'Developer', durationDays: 45,
+      description: 'Biến AI thành pair-programmer thật sự, không chỉ autocomplete.',
+      lessons: [
+        { id: 'l_d1', title: 'Mô tả bug đúng cách', technique: 'debugging', content: 'Cung cấp: code, lỗi đầy đủ, hành vi mong đợi vs thực tế, môi trường. Càng đủ context, AI fix càng đúng. Thực hành: viết 1 bug report chuẩn cho AI.' },
+        { id: 'l_d2', title: 'Code review với AI', technique: 'review', content: 'Yêu cầu review theo tiêu chí cụ thể: readability, performance, security. Thực hành: nhờ AI review 1 function bạn vừa viết theo 5 tiêu chí.' },
+        { id: 'l_d3', title: 'Giải thích code lạ', technique: 'explain', content: 'Dán code không hiểu và yêu cầu AI giải thích từng dòng + lý do thiết kế. Thực hành: lấy 1 đoạn code từ thư viện và nhờ AI giải thích.' },
+      ] },
+    { id: 't_design', slug: 'design', emoji: '🎨', name: 'Designer', durationDays: 30,
+      description: 'Dùng AI để brainstorm, không để thay thế gu thẩm mỹ của bạn.',
+      lessons: [
+        { id: 'l_de1', title: 'Brainstorm có cấu trúc', technique: 'ideation', content: 'Yêu cầu N hướng "genuinely different" kèm reasoning. Tránh AI cho ra các biến thể của 1 ý. Thực hành: xin 5 concept moodboard cho 1 brand.' },
+        { id: 'l_de2', title: 'Critique design của bạn', technique: 'critique', content: 'Cho AI đóng vai design critic khó tính, đánh giá theo nguyên tắc (hierarchy, contrast, spacing). Thực hành: mô tả layout và nhờ AI phản biện.' },
+      ] },
+  ],
+  badges: [
+    { slug: 'first-prompt',  name: 'First Forge',     desc: 'Tạo prompt đầu tiên',         emoji: '🔨' },
+    { slug: 'first-fork',    name: 'Remixer',         desc: 'Fork prompt đầu tiên',         emoji: '🔱' },
+    { slug: 'track-complete',name: 'Graduate',        desc: 'Hoàn thành 1 learning track', emoji: '🎓' },
+    { slug: 'popular',       name: 'Crowd Favorite',  desc: 'Prompt đạt 3+ upvotes',        emoji: '⭐' },
+    { slug: 'crafter',       name: 'Crafter',         desc: 'Đạt level 3',                  emoji: '🏆' },
+    { slug: 'commenter',     name: 'Conversation',    desc: 'Bình luận đầu tiên',           emoji: '💬' },
+  ],
+};
+
+const DB = {
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { this._data = JSON.parse(JSON.stringify(DEFAULT_DB)); this.save(); return; }
+      this._data = JSON.parse(raw);
+      this.normalize();
+    } catch (e) {
+      console.warn('DB load failed, resetting', e);
+      this._data = JSON.parse(JSON.stringify(DEFAULT_DB)); this.save();
+    }
+  },
+  // Deep normalization: guarantees every array/field exists at every level,
+  // so the app NEVER crashes even on corrupt or partial data.
+  normalize() {
+    const d = this._data;
+    if (!d || typeof d !== 'object') { this._data = JSON.parse(JSON.stringify(DEFAULT_DB)); return; }
+    // top-level arrays
+    ['users','prompts','comments','tracks','badges'].forEach(k => {
+      if (!Array.isArray(d[k])) d[k] = JSON.parse(JSON.stringify(DEFAULT_DB[k]));
+    });
+    if (typeof d.currentUserId === 'undefined') d.currentUserId = null;
+    // per-user fields
+    d.users.forEach(u => {
+      if (!Array.isArray(u.completedLessons)) u.completedLessons = [];
+      if (!Array.isArray(u.earnedBadges)) u.earnedBadges = [];
+      if (typeof u.xp !== 'number') u.xp = 0;
+    });
+    // per-prompt fields
+    d.prompts.forEach(p => {
+      if (!Array.isArray(p.voterIds)) p.voterIds = [];
+      if (!Array.isArray(p.tags)) p.tags = [];
+      if (!Array.isArray(p.models)) p.models = ['GPT-4o','Gemini Pro'];
+      if (typeof p.uses !== 'number') p.uses = 0;
+      if (typeof p.createdAt !== 'number') p.createdAt = Date.now();
+      if (typeof p.parentId === 'undefined') p.parentId = null;
+    });
+    // per-track lessons
+    d.tracks.forEach(t => { if (!Array.isArray(t.lessons)) t.lessons = []; });
+    // ensure default tracks/badges exist (don't drop user data, just add missing seeds)
+    DEFAULT_DB.tracks.forEach(dt => { if (!d.tracks.find(t => t.id === dt.id)) d.tracks.push(JSON.parse(JSON.stringify(dt))); });
+    DEFAULT_DB.badges.forEach(db => { if (!d.badges.find(b => b.slug === db.slug)) d.badges.push(JSON.parse(JSON.stringify(db))); });
+    this.save();
+  },
+  save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(this._data)); },
+  reset() { this._data = JSON.parse(JSON.stringify(DEFAULT_DB)); this.save(); },
+  data() { return this._data; },
+  currentUser() { return this._data.users.find(u => u.id === this._data.currentUserId) || null; },
+  userById(id) { return this._data.users.find(u => u.id === id); },
+  promptById(id) { return this._data.prompts.find(p => p.id === id); },
+  trackBySlug(slug) { return this._data.tracks.find(t => t.slug === slug); },
+  lessonById(id) {
+    for (const t of this._data.tracks) {
+      const l = t.lessons.find(l => l.id === id);
+      if (l) return { lesson: l, track: t };
+    }
+    return null;
+  },
+  newId(prefix) { return prefix + '_' + Math.random().toString(36).slice(2,9); },
+};
+DB.load();
+
+// =========== XP / LEVEL / BADGES ===========
+const LEVELS = [0, 100, 300, 700, 1500, 3000, 6000];
+const XP = { CREATE: 50, FORK: 30, LESSON: 20, VOTE_RECEIVED: 5, COMMENT: 10 };
+
+function levelFromXp(xp) {
+  let l = 1;
+  for (let i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i]) l = i + 1;
+  return Math.min(l, LEVELS.length);
+}
+function xpProgress(xp) {
+  const lvl = levelFromXp(xp);
+  const cur = LEVELS[lvl - 1] || 0;
+  const nxt = LEVELS[lvl] || cur;
+  const span = nxt - cur || 1;
+  return { level: lvl, inLevel: xp - cur, needed: nxt - cur, pct: Math.min(100, Math.round((xp - cur) / span * 100)), isMax: lvl >= LEVELS.length };
+}
+function awardXp(userId, amount) {
+  const u = DB.userById(userId); if (!u) return;
+  const oldLevel = levelFromXp(u.xp);
+  u.xp += amount;
+  const newLevel = levelFromXp(u.xp);
+  if (newLevel >= 3 && oldLevel < 3) grantBadge(userId, 'crafter');
+  DB.save();
+}
+function grantBadge(userId, slug) {
+  const u = DB.userById(userId); if (!u) return false;
+  if (!u.earnedBadges) u.earnedBadges = [];
+  if (u.earnedBadges.includes(slug)) return false;
+  u.earnedBadges.push(slug);
+  DB.save();
+  const b = DB.data().badges.find(b => b.slug === slug);
+  if (b) toast(`${b.emoji} Mở khóa huy hiệu "${b.name}"!`, 'success');
+  return true;
+}
+
+// =========== TOAST ===========
+function toast(msg, type) {
+  const id = 'tst_' + Math.random().toString(36).slice(2);
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'success' ? ' success' : '');
+  el.id = id; el.innerHTML = `<span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// =========== ROUTER / VIEW STATE ===========
+const STATE = {
+  view: 'home',           // home, explore, tracks, create, profile, track-detail
+  trackSlug: null,
+  filter: 'all',
+  sort: 'popular',
+  search: '',
+};
+function nav(view, params = {}) {
+  STATE.view = view;
+  if (params.trackSlug) STATE.trackSlug = params.trackSlug;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =========== DEMO AI ENGINE ===========
+function demoAiResponse(prompt, model) {
+  const text = (prompt || '').toLowerCase();
+  const meta = `✨ ${model} (chế độ demo)`;
+  if (text.includes('swot')) {
+    return { meta, body:
+`<p><strong>SWOT — Highlands Coffee</strong> <em>(demo)</em></p>
+<table><tr><th>Yếu tố</th><th>Phân tích</th></tr>
+<tr><td><strong>Strengths</strong></td><td>• 600+ cửa hàng — phủ rộng nhất trong chuỗi nội địa<br>• Brand mạnh ở nhóm văn phòng 25–45<br>• Vận hành chuẩn hóa, ổn định</td></tr>
+<tr><td><strong>Weaknesses</strong></td><td>• Giá cao hơn 30–50% mặt bằng địa phương<br>• Đổi mới menu chậm hơn The Coffee House<br>• Phụ thuộc tệp khách văn phòng</td></tr>
+<tr><td><strong>Opportunities</strong></td><td>• Mở rộng tệp Gen Z qua co-branded<br>• Tăng kênh delivery (&lt;25% doanh thu)<br>• Xuất khẩu mô hình ra ĐNA</td></tr>
+<tr><td><strong>Threats</strong></td><td>• Specialty coffee local tăng nhanh<br>• Chi phí mặt bằng & nhân công tăng<br>• Dịch chuyển sang trà sữa, matcha</td></tr>
+</table>
+<p><em>Lưu ý: nhận định dựa trên xu hướng F&B 2024–25, cần cross-check số liệu nội bộ.</em></p>` };
+  }
+  if (text.includes('email')) {
+    return { meta, body:
+`<p><strong>Subject: Đề xuất hợp tác — [Tên dự án]</strong> <em>(demo)</em></p>
+<p>Chào [Tên],</p>
+<p>Tôi liên hệ để đề xuất một cơ hội hợp tác mà tôi tin sẽ mang lại giá trị cho cả hai bên. [Một câu nêu lợi ích cụ thể].</p>
+<p>Nếu anh/chị quan tâm, tôi rất mong được trao đổi 15 phút trong tuần này.</p>
+<p>Trân trọng,<br>[Tên bạn]</p>
+<p><em>— Email demo: ngắn gọn, 1 CTA rõ ràng.</em></p>` };
+  }
+  if (text.includes('feynman') || text.includes('12-year-old') || text.includes('concept')) {
+    return { meta, body:
+`<p><strong>Giải thích theo Feynman</strong> <em>(demo)</em></p>
+<p>Hãy tưởng tượng khái niệm này như một dòng sông: [analogy đơn giản]...</p>
+<p><strong>2 ý khó nhất:</strong><br>1. [Sub-idea 1] — nghĩa là...<br>2. [Sub-idea 2] — nghĩa là...</p>
+<p><strong>3 câu hỏi tự kiểm tra:</strong><br>• Bạn có thể giải thích lại bằng 1 câu không?<br>• Điều gì xảy ra nếu [tình huống]?<br>• Khái niệm này khác gì với [khái niệm gần giống]?</p>
+<p><em>— Demo. Nhập [CONCEPT] thật để có giải thích chuẩn.</em></p>` };
+  }
+  if (text.includes('code') || text.includes('review') || text.includes('debug')) {
+    return { meta, body:
+`<p><strong>Code Review</strong> <em>(demo)</em></p>
+<table><tr><th>#</th><th>Tiêu chí</th><th>Mức độ</th><th>Ghi chú</th></tr>
+<tr><td>1</td><td>Readability</td><td>🟡 Med</td><td>Đặt tên biến rõ hơn ở dòng 12</td></tr>
+<tr><td>2</td><td>Performance</td><td>🟢 Low</td><td>Vòng lặp O(n²) có thể giảm</td></tr>
+<tr><td>3</td><td>Security</td><td>🔴 High</td><td>Thiếu validate input người dùng</td></tr>
+<tr><td>4</td><td>Scalability</td><td>🟡 Med</td><td>Hardcode config nên tách ra</td></tr>
+<tr><td>5</td><td>Tests</td><td>🔴 High</td><td>Chưa có test cho edge case</td></tr></table>
+<p><em>— Demo. Dán code thật để review chính xác.</em></p>` };
+  }
+  if (text.includes('business plan') || text.includes('startup')) {
+    return { meta, body:
+`<p><strong>One-page Business Plan</strong> <em>(demo)</em></p>
+<p><strong>Problem:</strong> [vấn đề cụ thể bạn giải quyết — ai đang khổ vì điều gì]</p>
+<p><strong>Solution:</strong> [sản phẩm/dịch vụ của bạn — đơn giản đến mức bà ngoại hiểu được]</p>
+<p><strong>Target customer:</strong> [phân khúc rõ ràng, càng hẹp càng tốt cho khởi đầu]</p>
+<p><strong>Revenue model:</strong> [subscription / commission / B2B contract — ai trả tiền và trả bao nhiêu]</p>
+<p><strong>⚠️ Weakest assumption:</strong> giả định rủi ro nhất — cần test sớm</p>
+<p><strong>90-day first step:</strong> [hành động cụ thể có thể bắt đầu tuần này]</p>
+<p><em>— Demo. Điền [IDEA] để có plan riêng cho bạn.</em></p>` };
+  }
+  return { meta, body:
+`<p>Đây là phản hồi <strong>demo</strong> cho prompt của bạn.</p>
+<p>Prompt của bạn có cấu trúc tốt — nó ${text.includes('you are') ? 'đã có <strong>role-setting</strong> ✅' : '<strong>nên thêm role-setting</strong> (You are a...) để cải thiện ✨'}.</p>
+<p>Ở chế độ demo, mọi tính năng khác — lưu, fork, vote, bài học — đều hoạt động đầy đủ và lưu vĩnh viễn trong trình duyệt của bạn.</p>` };
+}
+
+// =========== HELPERS ===========
+const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT_ICON = { marketing: '📣', study: '🎓', dev: '💻', design: '🎨', business: '💼' };
+const CAT_LABEL = { marketing: 'Marketing', study: 'Học tập', dev: 'Lập trình', design: 'Thiết kế', business: 'Kinh doanh' };
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return 'vừa xong';
+  if (s < 3600) return Math.floor(s/60) + ' phút trước';
+  if (s < 86400) return Math.floor(s/3600) + ' giờ trước';
+  return Math.floor(s/86400) + ' ngày trước';
+}
+
+// =========== RENDER: NAV ===========
+function renderNav() {
+  const me = DB.currentUser();
+  const links = [
+    { key: 'explore', label: 'Khám phá' },
+    { key: 'tracks',  label: 'Lộ trình' },
+    { key: 'create',  label: 'Tạo prompt' },
+  ];
+  document.getElementById('nav-links').innerHTML = links.map(l =>
+    `<a class="${STATE.view === l.key ? 'active' : ''}" onclick="nav('${l.key}')">${l.label}</a>`
+  ).join('');
+
+  const right = document.getElementById('nav-right');
+  if (me) {
+    const prog = xpProgress(me.xp);
+    right.innerHTML = `
+      <div class="xp-pill" onclick="nav('profile')" title="Hồ sơ của bạn">
+        <span class="level-badge">L${prog.level}</span>
+        <span class="xp-num">${me.xp} XP</span>
+      </div>
+      <div class="avatar" style="background:#${me.avatarColor}">${escapeHTML(me.name[0]||'?')}</div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Thoát</button>`;
+  } else {
+    right.innerHTML = `<button class="btn btn-ember" onclick="openAuth()">Đăng nhập / Đăng ký</button>`;
+  }
+}
+
+// =========== AUTH ===========
+function openAuth() {
+  const ROLES = ['Sinh viên','Marketer','Developer','Designer','Researcher','Đang đi làm khác'];
+  const html = `
+    <div class="backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal modal-sm">
+        <div class="modal-head">
+          <div>
+            <div class="modal-eyebrow">MIỄN PHÍ MÃI MÃI</div>
+            <h3>Bắt đầu rèn prompt</h3>
+          </div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <form id="auth-form" onsubmit="return doLogin(event)">
+            <div class="field"><label>Tên hiển thị</label><input id="auth-name" placeholder="Linh Nguyễn"></div>
+            <div class="field"><label>Email</label><input id="auth-email" type="email" required placeholder="ban@email.com"></div>
+            <div class="field"><label>Bạn là ai?</label>
+              <select id="auth-role">${ROLES.map(r => `<option>${r}</option>`).join('')}</select>
+            </div>
+            <button class="btn btn-ember" style="width:100%;justify-content:center;padding:13px">Vào PromptForge 🔥</button>
+            <p style="font-size:12px;color:var(--smoke);text-align:center;margin-top:12px;line-height:1.5">
+              Demo: chỉ cần email là vào được. Email đã dùng sẽ tự đăng nhập lại.<br>
+              Dữ liệu lưu trong trình duyệt của bạn.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('modal-root').innerHTML = html;
+}
+function doLogin(e) {
+  e.preventDefault();
+  const name = document.getElementById('auth-name').value.trim();
+  const email = document.getElementById('auth-email').value.trim();
+  const role = document.getElementById('auth-role').value;
+  if (!email) return false;
+  let user = DB.data().users.find(u => u.email === email);
+  if (!user) {
+    const colors = ['D94E1F','E8B450','F47A4F','B33C12'];
+    user = {
+      id: DB.newId('u'),
+      name: name || email.split('@')[0],
+      email, role,
+      avatarColor: colors[Math.floor(Math.random()*colors.length)],
+      xp: 0, completedLessons: [], earnedBadges: [],
+    };
+    DB.data().users.push(user);
+  }
+  DB.data().currentUserId = user.id;
+  DB.save();
+  closeModal();
+  toast(`🔥 Chào ${user.name}!`, 'success');
+  render();
+  return false;
+}
+function logout() {
+  DB.data().currentUserId = null; DB.save();
+  toast('Đã đăng xuất.');
+  if (STATE.view === 'profile' || STATE.view === 'create') STATE.view = 'home';
+  render();
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+function requireLogin() {
+  if (!DB.currentUser()) { toast('Cần đăng nhập trước 🔑'); openAuth(); return false; }
+  return true;
+}
+
+// =========== RENDER: HOME / HERO ===========
+function renderHome() {
+  const top = DB.data().prompts.slice().sort((a,b) => (b.voterIds?.length||0) - (a.voterIds?.length||0))[0];
+  return `
+    <div class="container hero">
+      <div>
+        <div class="hero-tag"><span class="hero-tag-dot"></span>Cộng đồng rèn prompt AI của người Việt trẻ</div>
+        <h1>Nơi rèn prompt<br>AI <em>cùng nhau</em>.</h1>
+        <p>Khám phá, thử nghiệm và chia sẻ những prompt AI hiệu quả nhất — được kiểm chứng bởi cộng đồng. Học từ nguyên lý, không phải từ mẹo viral.</p>
+        <div class="hero-cta">
+          <button class="btn btn-ember" onclick="nav('explore')">🔥 Khám phá prompts</button>
+          <button class="btn btn-outline" onclick="nav('tracks')">🛤 Xem lộ trình học</button>
+        </div>
+        <div class="hero-stats">
+          <div><div class="hero-stat-num">${DB.data().prompts.length}+</div><div class="hero-stat-label">Prompts kiểm chứng</div></div>
+          <div><div class="hero-stat-num">${DB.data().tracks.length}</div><div class="hero-stat-label">Lộ trình ngành</div></div>
+          <div><div class="hero-stat-num">∞</div><div class="hero-stat-label">Fork & cải tiến</div></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hv-card">
+          <div class="hv-head"><div class="hv-dot"></div><div class="hv-dot"></div><div class="hv-dot"></div></div>
+          <div class="hv-meta">prompt_${(top?.category||'demo')}.md · ⭐ ${top?.voterIds?.length||0}</div>
+          <div class="hv-title">${escapeHTML(top?.title || 'Phân tích SWOT đối thủ')}</div>
+          <div class="hv-prompt">${escapeHTML((top?.body || '').slice(0,180))}...</div>
+          <span class="hv-tag">${(top?.tags||[])[0] || 'Verified'}</span>
+        </div>
+        <div class="hv-float hv-float-1"><span style="font-size:20px">⭐</span><div><div style="font-weight:700">4.9</div><div style="font-size:11px;color:var(--ash)">Verified prompts</div></div></div>
+        <div class="hv-float hv-float-2"><span style="font-size:20px">🔱</span><div><div style="font-weight:700">${DB.data().prompts.filter(p=>p.parentId).length}+</div><div style="font-size:11px;color:var(--ash)">Forks active</div></div></div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="hmw-banner">
+        <div class="hmw-label">★ HMW · Kim chỉ nam thiết kế</div>
+        <div class="hmw-q">"How might we build a <em>community-driven workshop</em> where young Vietnamese learners can practice, test, and learn AI prompting from each other's verified work — so that AI mastery becomes a <em>learnable craft</em>, not a TikTok guessing game?"</div>
+      </div>
+    </div>
+
+    ${renderExploreSection(6)}`;
+}
+
+// =========== RENDER: EXPLORE ===========
+const CATS = [
+  { key: 'all', label: 'Tất cả' },
+  { key: 'marketing', label: '📣 Marketing' },
+  { key: 'study', label: '🎓 Học tập' },
+  { key: 'dev', label: '💻 Lập trình' },
+  { key: 'design', label: '🎨 Thiết kế' },
+  { key: 'business', label: '💼 Kinh doanh' },
+];
+
+function getFilteredPrompts() {
+  let list = DB.data().prompts.slice();
+  if (STATE.filter !== 'all') list = list.filter(p => p.category === STATE.filter);
+  if (STATE.search) {
+    const q = STATE.search.toLowerCase();
+    list = list.filter(p =>
+      p.title.toLowerCase().includes(q) ||
+      p.body.toLowerCase().includes(q) ||
+      (p.tags||[]).join(' ').toLowerCase().includes(q)
+    );
+  }
+  if (STATE.sort === 'new') list.sort((a,b) => b.createdAt - a.createdAt);
+  else if (STATE.sort === 'uses') list.sort((a,b) => b.uses - a.uses);
+  else list.sort((a,b) => (b.voterIds?.length||0) - (a.voterIds?.length||0));
+  return list;
+}
+
+function renderExploreSection(limit) {
+  const list = getFilteredPrompts().slice(0, limit || 999);
+  return `
+    <div class="container section" id="explore-section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Khám phá prompts</div>
+          <h2>Prompts <em>kiểm chứng</em> bởi cộng đồng</h2>
+        </div>
+        <div class="search-bar">
+          <i class="fas fa-search" style="color:var(--smoke);font-size:13px"></i>
+          <input id="search-input" placeholder="Tìm prompt, tag, kỹ thuật..." value="${escapeHTML(STATE.search)}" oninput="onSearch(this.value)">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div class="pills">
+          ${CATS.map(c => `<button class="pill ${STATE.filter === c.key ? 'active' : ''}" onclick="setFilter('${c.key}')">${c.label}</button>`).join('')}
+        </div>
+        <select class="sort-select" onchange="STATE.sort=this.value;render()">
+          <option value="popular" ${STATE.sort==='popular'?'selected':''}>⭐ Nhiều vote nhất</option>
+          <option value="uses" ${STATE.sort==='uses'?'selected':''}>🔥 Dùng nhiều nhất</option>
+          <option value="new" ${STATE.sort==='new'?'selected':''}>🆕 Mới nhất</option>
+        </select>
+      </div>
+      ${list.length === 0
+        ? `<div class="empty"><div class="empty-emoji">🔍</div><p>Không tìm thấy prompt nào. Thử từ khóa khác hoặc <a onclick="nav('create')" style="color:var(--ember);cursor:pointer;font-weight:600">tạo prompt mới</a>!</p></div>`
+        : `<div class="grid">${list.map(renderPromptCard).join('')}</div>`}
+    </div>`;
+}
+
+function renderPromptCard(p) {
+  const author = DB.userById(p.authorId);
+  const me = DB.currentUser();
+  const votes = p.voterIds?.length || 0;
+  return `
+    <div class="card" onclick="openPrompt('${p.id}')">
+      <div class="card-head">
+        <div class="card-icon">${CAT_ICON[p.category] || '📝'}</div>
+        <div class="card-rating">⭐ ${votes}</div>
+      </div>
+      <div class="card-title">${escapeHTML(p.title)}</div>
+      <div class="card-desc">${escapeHTML((p.whyItWorks || p.body).slice(0,110))}…</div>
+      <div class="tags">${(p.tags||[]).slice(0,3).map(t => `<span class="tag">#${escapeHTML(t)}</span>`).join('')}</div>
+      <div class="card-meta">
+        <div class="card-author">
+          <div class="avatar" style="background:#${author?.avatarColor||'D94E1F'};width:24px;height:24px;font-size:11px">${escapeHTML(author?.name?.[0]||'?')}</div>
+          <span>${escapeHTML(author?.name||'Unknown')}</span>
+        </div>
+        <span class="card-stats">🔥 ${p.uses} · 🔱 ${DB.data().prompts.filter(x=>x.parentId===p.id).length}</span>
+      </div>
+    </div>`;
+}
+
+function onSearch(v) { STATE.search = v; renderMainOnly(); document.getElementById('search-input')?.focus(); }
+function setFilter(k) { STATE.filter = k; render(); }
+
+// =========== PROMPT MODAL ===========
+let MODAL_PROMPT_ID = null;
+let MODAL_TAB = 'prompt';
+let MODAL_LIVE_INPUT = '';
+let MODAL_LIVE_MODEL = 'GPT-4o';
+let MODAL_LIVE_OUTPUT = null;
+let MODAL_LIVE_RUNNING = false;
+
+function openPrompt(id) {
+  MODAL_PROMPT_ID = id; MODAL_TAB = 'prompt';
+  const p = DB.promptById(id);
+  MODAL_LIVE_INPUT = p?.body || '';
+  MODAL_LIVE_OUTPUT = null; MODAL_LIVE_RUNNING = false;
+  // increment uses count
+  if (p) { p.uses = (p.uses||0) + 1; DB.save(); }
+  renderModal();
+}
+
+function renderModal() {
+  if (!MODAL_PROMPT_ID) { closeModal(); return; }
+  const p = DB.promptById(MODAL_PROMPT_ID);
+  if (!p) { closeModal(); return; }
+  const author = DB.userById(p.authorId);
+  const me = DB.currentUser();
+  const votes = p.voterIds?.length || 0;
+  const voted = me && (p.voterIds || []).includes(me.id);
+  const forks = (DB.data().prompts || []).filter(x => x.parentId === p.id);
+  const comments = (DB.data().comments || []).filter(c => c.promptId === p.id).sort((a,b) => b.createdAt - a.createdAt);
+  const parent = p.parentId ? DB.promptById(p.parentId) : null;
+  const parentAuthor = parent ? DB.userById(parent.authorId) : null;
+
+  let body = '';
+  if (MODAL_TAB === 'prompt') {
+    body = `
+      <div class="prompt-block">
+        <button class="copy-btn" onclick="copyText(this, ${JSON.stringify(p.body).replace(/"/g,'&quot;')})">📋 Copy</button>
+${escapeHTML(p.body)}</div>
+      ${p.whyItWorks ? `<div class="why-block"><h4>💡 Tại sao prompt này hoạt động</h4><p>${escapeHTML(p.whyItWorks)}</p></div>` : ''}
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ember" onclick="MODAL_TAB='live';renderModal()">⚡ Thử ngay</button>
+        <button class="btn btn-outline" onclick="forkPrompt('${p.id}')">🔱 Fork & Cải tiến</button>
+        <button class="vote-btn ${voted ? 'voted' : ''}" onclick="toggleVote('${p.id}')">▲ ${votes} ${voted ? 'Đã vote' : 'Vote'}</button>
+      </div>`;
+  } else if (MODAL_TAB === 'live') {
+    body = `
+      <div class="run-controls">
+        <select class="sort-select" onchange="MODAL_LIVE_MODEL=this.value">
+          <option ${MODAL_LIVE_MODEL==='GPT-4o'?'selected':''}>GPT-4o</option>
+          <option ${MODAL_LIVE_MODEL==='Gemini Pro'?'selected':''}>Gemini Pro</option>
+          <option ${MODAL_LIVE_MODEL==='Llama 3.1'?'selected':''}>Llama 3.1</option>
+        </select>
+        <span style="font-size:12.5px;color:var(--smoke)">Chế độ demo · không cần API key</span>
+      </div>
+      <div class="field">
+        <label>PROMPT (chỉnh sửa rồi chạy)</label>
+        <textarea class="mono" id="live-input" oninput="MODAL_LIVE_INPUT=this.value" style="min-height:120px">${escapeHTML(MODAL_LIVE_INPUT)}</textarea>
+      </div>
+      <button class="btn btn-ember" onclick="runLive()" ${MODAL_LIVE_RUNNING ? 'disabled' : ''}>
+        ${MODAL_LIVE_RUNNING ? '<span class="spinner"></span> Đang chạy...' : '▶ Chạy với ' + MODAL_LIVE_MODEL}
+      </button>
+      <div class="output">
+        ${MODAL_LIVE_RUNNING
+          ? `<div style="display:flex;gap:10px;align-items:center;color:var(--ash);font-size:13px"><strong>${MODAL_LIVE_MODEL}</strong> đang phản hồi <span class="typing"><span></span><span></span><span></span></span></div>`
+          : MODAL_LIVE_OUTPUT
+            ? `<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--smoke);margin-bottom:10px"><span>${MODAL_LIVE_OUTPUT.meta}</span><span class="card-stats">${MODAL_LIVE_OUTPUT.latencyMs}ms · ~${MODAL_LIVE_OUTPUT.tokens} tokens</span></div>${MODAL_LIVE_OUTPUT.body}`
+            : `<div class="output-empty">↑ Chỉnh prompt và nhấn "Chạy" để xem AI phản hồi.</div>`}
+      </div>`;
+  } else if (MODAL_TAB === 'forks') {
+    body = forks.length
+      ? forks.map(f => {
+          const fa = DB.userById(f.authorId);
+          const fv = f.voterIds?.length || 0;
+          return `<div style="background:var(--cream-2);border-radius:12px;padding:16px;border-left:3px solid var(--ember);margin-bottom:12px;cursor:pointer" onclick="openPrompt('${f.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <div style="display:flex;gap:8px;align-items:center">
+                <div class="avatar" style="background:#${fa?.avatarColor||'D94E1F'};width:24px;height:24px;font-size:11px">${escapeHTML(fa?.name?.[0]||'?')}</div>
+                <strong style="font-size:14px">${escapeHTML(fa?.name||'?')}</strong>
+                <span style="font-size:11px;color:var(--smoke)">${timeAgo(f.createdAt)}</span>
+              </div>
+              <span style="font-size:13px;font-weight:600;color:var(--ember)">▲ ${fv}</span>
+            </div>
+            <div style="font-weight:600;font-size:14px">${escapeHTML(f.title)}</div>
+            ${f.whyItWorks ? `<p style="font-size:13px;color:var(--coal);margin-top:4px">${escapeHTML(f.whyItWorks.slice(0,140))}…</p>` : ''}
+          </div>`;
+        }).join('') + `<button class="btn btn-outline" onclick="forkPrompt('${p.id}')">🔱 Tạo fork của bạn</button>`
+      : `<div class="empty"><div class="empty-emoji">🔱</div><p>Chưa có fork nào. Hãy là người đầu tiên cải tiến prompt này!</p><button class="btn btn-ember" style="margin-top:12px" onclick="forkPrompt('${p.id}')">🔱 Fork & cải tiến</button></div>`;
+  } else if (MODAL_TAB === 'comments') {
+    body = `
+      <form onsubmit="return addComment(event, '${p.id}')" style="margin-bottom:20px">
+        <div class="field">
+          <textarea id="comment-input" placeholder="Bạn dùng prompt này hiệu quả không? Chia sẻ kinh nghiệm..." style="min-height:70px"></textarea>
+        </div>
+        <button class="btn btn-primary">Đăng bình luận</button>
+      </form>
+      ${comments.length
+        ? comments.map(c => {
+            const u = DB.userById(c.userId);
+            return `<div style="display:flex;gap:12px;margin-bottom:16px">
+              <div class="avatar" style="background:#${u?.avatarColor||'D94E1F'};width:34px;height:34px;font-size:14px">${escapeHTML(u?.name?.[0]||'?')}</div>
+              <div style="flex:1">
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:3px">
+                  <strong style="font-size:14px">${escapeHTML(u?.name||'?')}</strong>
+                  <span style="font-size:11px;color:var(--smoke)">${timeAgo(c.createdAt)}</span>
+                </div>
+                <p style="font-size:14px;color:var(--coal);line-height:1.5">${escapeHTML(c.body)}</p>
+              </div>
+            </div>`;
+          }).join('')
+        : `<div class="empty"><div class="empty-emoji">💬</div><p>Chưa có bình luận. Khởi đầu cuộc thảo luận nào!</p></div>`}`;
+  }
+
+  const html = `
+    <div class="backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal modal-lg">
+        <div class="modal-head">
+          <div>
+            <div class="modal-eyebrow">${CAT_LABEL[p.category]?.toUpperCase() || ''} · ⭐ ${votes}</div>
+            <h3>${escapeHTML(p.title)}</h3>
+            ${parent ? `<div style="font-size:12.5px;color:var(--smoke);margin-top:6px">🔱 Fork từ "${escapeHTML(parent.title)}" · ${escapeHTML(parentAuthor?.name||'?')}</div>` : ''}
+          </div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="tabs">
+          <button class="tab ${MODAL_TAB==='prompt'?'active':''}" onclick="MODAL_TAB='prompt';renderModal()">📜 Prompt</button>
+          <button class="tab ${MODAL_TAB==='live'?'active':''}" onclick="MODAL_TAB='live';renderModal()">⚡ Try Live</button>
+          <button class="tab ${MODAL_TAB==='forks'?'active':''}" onclick="MODAL_TAB='forks';renderModal()">🔱 Forks (${forks.length})</button>
+          <button class="tab ${MODAL_TAB==='comments'?'active':''}" onclick="MODAL_TAB='comments';renderModal()">💬 Thảo luận (${comments.length})</button>
+        </div>
+        <div class="modal-body">${body}</div>
+      </div>
+    </div>`;
+  document.getElementById('modal-root').innerHTML = html;
+  // keep textarea focus stable when typing
+  if (MODAL_TAB === 'live' && MODAL_LIVE_INPUT) {
+    const ta = document.getElementById('live-input');
+    if (ta) { ta.value = MODAL_LIVE_INPUT; }
+  }
+}
+
+function copyText(btn, text) {
+  navigator.clipboard?.writeText(text).then(() => {
+    const old = btn.innerHTML; btn.innerHTML = '✓ Đã copy'; btn.style.background = '#4ADE80';
+    setTimeout(() => { btn.innerHTML = old; btn.style.background = ''; }, 1500);
+  }).catch(() => toast('Không copy được'));
+}
+
+function toggleVote(promptId) {
+  if (!requireLogin()) return;
+  const me = DB.currentUser(); const p = DB.promptById(promptId);
+  if (!p.voterIds) p.voterIds = [];
+  const idx = p.voterIds.indexOf(me.id);
+  if (idx >= 0) {
+    p.voterIds.splice(idx, 1);
+  } else {
+    p.voterIds.push(me.id);
+    if (p.authorId !== me.id) awardXp(p.authorId, XP.VOTE_RECEIVED);
+    if (p.voterIds.length >= 3) grantBadge(p.authorId, 'popular');
+  }
+  DB.save();
+  renderModal();
+  if (STATE.view === 'home' || STATE.view === 'explore' || STATE.view === 'profile') renderMainOnly();
+}
+
+function forkPrompt(promptId) {
+  if (!requireLogin()) return;
+  const me = DB.currentUser(); const p = DB.promptById(promptId);
+  const fork = {
+    id: DB.newId('p'),
+    title: p.title + ' (fork)',
+    body: p.body,
+    whyItWorks: p.whyItWorks,
+    category: p.category,
+    tags: [...(p.tags||[])],
+    models: [...(p.models||[])],
+    authorId: me.id,
+    parentId: p.id,
+    uses: 0, voterIds: [],
+    createdAt: Date.now(),
+  };
+  DB.data().prompts.push(fork);
+  awardXp(me.id, XP.FORK);
+  grantBadge(me.id, 'first-fork');
+  DB.save();
+  toast(`🔱 Đã fork! +${XP.FORK} XP`, 'success');
+  // open the new fork
+  openPrompt(fork.id);
+}
+
+function addComment(e, promptId) {
+  e.preventDefault();
+  if (!requireLogin()) return false;
+  const body = document.getElementById('comment-input').value.trim();
+  if (!body) return false;
+  const me = DB.currentUser();
+  if (!Array.isArray(DB.data().comments)) DB.data().comments = [];
+  DB.data().comments.push({
+    id: DB.newId('c'), promptId, userId: me.id, body, createdAt: Date.now()
+  });
+  awardXp(me.id, XP.COMMENT);
+  grantBadge(me.id, 'commenter');
+  DB.save();
+  toast(`💬 Đã đăng! +${XP.COMMENT} XP`, 'success');
+  renderModal();
+  return false;
+}
+
+function runLive() {
+  if (!MODAL_LIVE_INPUT.trim()) { toast('Prompt trống'); return; }
+  MODAL_LIVE_RUNNING = true; MODAL_LIVE_OUTPUT = null;
+  renderModal();
+  const startTime = Date.now();
+  setTimeout(() => {
+    const result = demoAiResponse(MODAL_LIVE_INPUT, MODAL_LIVE_MODEL);
+    result.latencyMs = Date.now() - startTime;
+    result.tokens = Math.floor(MODAL_LIVE_INPUT.length / 4) + 180;
+    MODAL_LIVE_OUTPUT = result;
+    MODAL_LIVE_RUNNING = false;
+    renderModal();
+  }, 700 + Math.random() * 800);
+}
+
+// =========== RENDER: TRACKS LIST + DETAIL ===========
+function renderTracks() {
+  const me = DB.currentUser();
+  return `
+    <div class="container section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Lộ trình ngành nghề</div>
+          <h2>30 ngày để thành <em>AI-fluent</em></h2>
+        </div>
+      </div>
+      <div class="track-grid">
+        ${DB.data().tracks.map(t => {
+          const total = t.lessons.length;
+          const done = me ? (me.completedLessons||[]).filter(lid => t.lessons.some(l => l.id === lid)).length : 0;
+          const pct = total ? Math.round(done/total*100) : 0;
+          return `
+            <div class="track-card" onclick="nav('track-detail',{trackSlug:'${t.slug}'})">
+              <div class="track-emoji">${t.emoji}</div>
+              <div class="track-name">${escapeHTML(t.name)}</div>
+              <div class="track-dur">${t.durationDays} ngày · ${total} bài</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div class="progress-label">${done}/${total} hoàn thành</div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function renderTrackDetail() {
+  const t = DB.trackBySlug(STATE.trackSlug);
+  if (!t) return `<div class="container section"><div class="empty">Không tìm thấy lộ trình.</div></div>`;
+  const me = DB.currentUser();
+  const total = t.lessons.length;
+  const done = me ? (me.completedLessons||[]).filter(lid => t.lessons.some(l => l.id === lid)).length : 0;
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  return `
+    <div class="container section">
+      <button class="btn btn-ghost btn-sm" onclick="nav('tracks')" style="margin-bottom:20px">← Tất cả lộ trình</button>
+      <div class="eyebrow">Lộ trình ${t.durationDays} ngày</div>
+      <h2 style="margin-bottom:8px">${t.emoji} ${escapeHTML(t.name)}</h2>
+      <p style="color:var(--ash);margin-bottom:16px;max-width:600px">${escapeHTML(t.description)}</p>
+      <div style="max-width:400px;margin-bottom:28px">
+        <div class="progress-bar" style="background:var(--cream-2);height:8px"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-label" style="color:var(--ash);margin-top:6px">${done}/${total} bài · ${pct}% hoàn thành</div>
+      </div>
+      ${t.lessons.map((l,i) => {
+        const isDone = me && (me.completedLessons||[]).includes(l.id);
+        return `
+          <div class="lesson ${isDone?'done':''}">
+            <div class="lesson-check ${isDone?'done':''}" onclick="toggleLesson('${l.id}')" title="${isDone?'Đã hoàn thành':'Đánh dấu hoàn thành'}">${isDone?'✓':''}</div>
+            <div style="flex:1">
+              <span class="lesson-num">BÀI ${String(i+1).padStart(2,'0')}</span>
+              <div class="lesson-title">${escapeHTML(l.title)}</div>
+              <div class="lesson-content">${escapeHTML(l.content)}</div>
+              <span class="technique-tag">${escapeHTML(l.technique)}</span>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function toggleLesson(lessonId) {
+  if (!requireLogin()) return;
+  const me = DB.currentUser();
+  if (!me.completedLessons) me.completedLessons = [];
+  const idx = me.completedLessons.indexOf(lessonId);
+  if (idx >= 0) {
+    me.completedLessons.splice(idx, 1);
+    DB.save();
+    render();
+    return;
+  }
+  me.completedLessons.push(lessonId);
+  awardXp(me.id, XP.LESSON);
+  // check track complete
+  const info = DB.lessonById(lessonId);
+  if (info) {
+    const allDone = info.track.lessons.every(l => me.completedLessons.includes(l.id));
+    if (allDone) { grantBadge(me.id, 'track-complete'); toast(`🎓 Hoàn thành lộ trình "${info.track.name}"!`, 'success'); }
+    else toast(`✅ Hoàn thành bài học! +${XP.LESSON} XP`, 'success');
+  }
+  DB.save();
+  render();
+}
+
+// =========== RENDER: CREATE PROMPT ===========
+function renderCreate() {
+  return `
+    <div class="container section" style="max-width:760px">
+      <div class="eyebrow">Đóng góp cho cộng đồng</div>
+      <h2 style="margin-bottom:8px">Rèn một <em>prompt mới</em></h2>
+      <p style="color:var(--ash);margin-bottom:28px">Chia sẻ prompt hiệu quả của bạn. Mỗi prompt được đăng = +${XP.CREATE} XP và mở khóa huy hiệu "First Forge".</p>
+      ${!DB.currentUser() ? `<div style="background:var(--cream-2);padding:16px;border-radius:12px;margin-bottom:20px;font-size:14px;color:var(--coal)">
+        🔑 Bạn cần <a onclick="openAuth()" style="color:var(--ember);cursor:pointer;font-weight:600;text-decoration:underline">đăng nhập</a> để đăng prompt.
+      </div>` : ''}
+      <form onsubmit="return submitPrompt(event)">
+        <div class="field"><label>Tiêu đề *</label><input id="np-title" required placeholder="VD: Phân tích đối thủ bằng SWOT trong 5 phút"></div>
+        <div class="field"><label>Nội dung prompt *</label><textarea id="np-body" class="mono" required placeholder="You are a senior...&#10;&#10;[INSERT_X] = ..." style="min-height:140px"></textarea></div>
+        <div class="field"><label>💡 Tại sao prompt này hoạt động?</label><textarea id="np-why" placeholder="Giải thích kỹ thuật: role-setting, constraints, format... giúp người khác HỌC chứ không chỉ copy."></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="field"><label>Lĩnh vực</label>
+            <select id="np-cat">${CATS.filter(c=>c.key!=='all').map(c=>`<option value="${c.key}">${c.label}</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>Tags (phân cách dấu phẩy)</label><input id="np-tags" placeholder="SWOT, Analysis"></div>
+        </div>
+        <button class="btn btn-ember" style="margin-top:8px">🔨 Đăng prompt</button>
+      </form>
+    </div>`;
+}
+
+function submitPrompt(e) {
+  e.preventDefault();
+  if (!requireLogin()) return false;
+  const title = document.getElementById('np-title').value.trim();
+  const body = document.getElementById('np-body').value.trim();
+  if (!title || !body) return false;
+  const me = DB.currentUser();
+  const p = {
+    id: DB.newId('p'),
+    title, body,
+    whyItWorks: document.getElementById('np-why').value.trim(),
+    category: document.getElementById('np-cat').value,
+    tags: document.getElementById('np-tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+    models: ['GPT-4o','Gemini Pro'],
+    authorId: me.id, parentId: null,
+    uses: 0, voterIds: [],
+    createdAt: Date.now(),
+  };
+  DB.data().prompts.push(p);
+  awardXp(me.id, XP.CREATE);
+  grantBadge(me.id, 'first-prompt');
+  DB.save();
+  toast(`🔨 Đã đăng prompt! +${XP.CREATE} XP`, 'success');
+  STATE.view = 'explore';
+  render();
+  setTimeout(() => openPrompt(p.id), 200);
+  return false;
+}
+
+// =========== RENDER: PROFILE ===========
+function renderProfile() {
+  const me = DB.currentUser();
+  if (!me) return `<div class="container section"><div class="empty"><div class="empty-emoji">🔑</div><p>Đăng nhập để xem hồ sơ của bạn.</p><button class="btn btn-ember" style="margin-top:14px" onclick="openAuth()">Đăng nhập</button></div></div>`;
+  const prog = xpProgress(me.xp);
+  const myPrompts = DB.data().prompts.filter(p => p.authorId === me.id).sort((a,b)=>b.createdAt-a.createdAt);
+  const earned = new Set(me.earnedBadges || []);
+  const myForks = DB.data().prompts.filter(p => p.authorId === me.id && p.parentId).length;
+  const myVotesReceived = myPrompts.reduce((s,p) => s + (p.voterIds?.length||0), 0);
+
+  return `
+    <div class="container section" style="max-width:920px">
+      <div class="profile-head">
+        <div class="avatar profile-avatar" style="background:#${me.avatarColor}">${escapeHTML(me.name[0]||'?')}</div>
+        <div style="flex:1;min-width:240px">
+          <div class="profile-name">${escapeHTML(me.name)}</div>
+          <div class="profile-role">${escapeHTML(me.role)} · Level ${prog.level}</div>
+          <div class="progress-bar" style="background:var(--cream-2);height:8px;max-width:380px"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+          <div class="progress-label" style="color:var(--ash);margin-top:6px">${me.xp} XP ${prog.isMax ? '· MAX LEVEL 🏆' : `· còn ${prog.needed - prog.inLevel} XP đến Level ${prog.level+1}`}</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:36px">
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center">
+          <div style="font-family:Fraunces,serif;font-size:32px;color:var(--ember)">${myPrompts.length}</div>
+          <div style="font-size:12px;color:var(--ash);text-transform:uppercase;letter-spacing:.08em;margin-top:4px">Prompts đã đăng</div>
+        </div>
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center">
+          <div style="font-family:Fraunces,serif;font-size:32px;color:var(--ember)">${myForks}</div>
+          <div style="font-size:12px;color:var(--ash);text-transform:uppercase;letter-spacing:.08em;margin-top:4px">Forks của bạn</div>
+        </div>
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center">
+          <div style="font-family:Fraunces,serif;font-size:32px;color:var(--ember)">${myVotesReceived}</div>
+          <div style="font-size:12px;color:var(--ash);text-transform:uppercase;letter-spacing:.08em;margin-top:4px">Votes nhận được</div>
+        </div>
+      </div>
+
+      <h3 style="font-family:Fraunces,serif;font-size:22px;margin-bottom:16px">🏅 Huy hiệu</h3>
+      <div class="badge-grid" style="margin-bottom:40px">
+        ${DB.data().badges.map(b => `
+          <div class="badge-item ${earned.has(b.slug) ? '' : 'badge-locked'}" title="${escapeHTML(b.desc)}">
+            <div class="badge-circle ${earned.has(b.slug) ? 'earned' : ''}">${b.emoji}</div>
+            <div class="badge-name">${escapeHTML(b.name)}</div>
+            <div class="badge-desc">${escapeHTML(b.desc)}</div>
+          </div>`).join('')}
+      </div>
+
+      <h3 style="font-family:Fraunces,serif;font-size:22px;margin-bottom:16px">🔨 Prompt của bạn (${myPrompts.length})</h3>
+      ${myPrompts.length ? `<div class="grid">${myPrompts.map(renderPromptCard).join('')}</div>` : `<p style="color:var(--ash)">Chưa có prompt nào. <a onclick="nav('create')" style="color:var(--ember);cursor:pointer;font-weight:600">Tạo prompt đầu tiên của bạn →</a></p>`}
+
+      <div style="margin-top:60px;padding-top:30px;border-top:1px solid var(--border)">
+        <button class="btn btn-outline btn-sm" onclick="if(confirm('Xoá toàn bộ dữ liệu? Không thể khôi phục.'))resetDB()">🗑 Reset dữ liệu (demo)</button>
+      </div>
+    </div>`;
+}
+
+function resetDB() {
+  DB.reset();
+  toast('Đã reset toàn bộ dữ liệu', 'success');
+  STATE.view = 'home';
+  render();
+}
+
+// =========== MAIN RENDER ===========
+function render() {
+  renderNav();
+  renderMainOnly();
+}
+function renderMainOnly() {
+  const main = document.getElementById('main');
+  let html = '';
+  switch (STATE.view) {
+    case 'home':         html = renderHome(); break;
+    case 'explore':      html = renderExploreSection(); break;
+    case 'tracks':       html = renderTracks(); break;
+    case 'track-detail': html = renderTrackDetail(); break;
+    case 'create':       html = renderCreate(); break;
+    case 'profile':      html = renderProfile(); break;
+    default:             html = renderHome();
+  }
+  main.innerHTML = html;
+}
+
+// Initial render
+render();
+
+// Expose for debugging
+window.DB = DB; window.STATE = STATE;
+</script>
+</body>
+</html>
